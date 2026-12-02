@@ -29,11 +29,12 @@
 
 ## 브이월드(VWorld) 인증키
 
-이 공개판에는 **브이월드 인증키가 들어 있지 않습니다.** 그래서 기본 배경지도(CARTO·OSM)와 데이터 안의 주소 검색만 동작합니다.
+이 공개판에는 **브이월드 인증키가 들어 있지 않습니다.** 그래서 기본 배경지도(OpenStreetMap)와 데이터 안의 주소 검색만 동작합니다.
 
 브이월드 배경지도(일반·회색·야간·위성), 지적도, 전체 주소검색을 쓰려면:
 1. [브이월드](https://www.vworld.kr)에서 인증키를 무료로 발급받습니다.
-2. 대시보드의 **🎯 반경 분석 › 고급**에 키를 넣고 새로고침합니다. (키는 그 브라우저에만 저장됩니다)
+2. 발급할 때 **서비스 URL**에 `https://tjtjgml3377-cmd.github.io` 를 등록합니다.
+3. 대시보드 오른쪽 위 **🔑 브이월드 키** 버튼을 눌러 키를 붙여넣고 **[연결 테스트] → [저장 후 적용]**을 누릅니다. (키는 그 브라우저에만 저장됩니다. **🎯 반경 분석 › 고급**에서도 넣을 수 있습니다)
 
 ## 데이터
 
@@ -82,7 +83,7 @@ VWORLD_KEY=발급받은키 python build/build.py --out dist/개인용_대시보�
 - [Leaflet](https://leafletjs.com) 1.9.4 — BSD 2-Clause License
 - 터보(Turbo) 색상표 — [d3-scale-chromatic](https://github.com/d3/d3-scale-chromatic) `interpolateTurbo` 수식 (ISC License)
 - 글꼴 [Pretendard](https://github.com/orioncactus/pretendard) — SIL Open Font License
-- 배경지도 © OpenStreetMap contributors, © CARTO
+- 배경지도 © OpenStreetMap contributors
 
 ---
 

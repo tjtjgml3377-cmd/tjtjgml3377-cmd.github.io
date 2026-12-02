@@ -721,6 +721,25 @@ button,input,select{font-family:inherit;font-size:13px;color:var(--ink)}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);font-size:12px;white-space:nowrap}
 .icon-btn{white-space:nowrap;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}
 .icon-btn:hover{background:var(--surface-2)}
+/* 브이월드 키 버튼·창 */
+.icon-btn.vk-need{border-color:var(--warning);background:rgba(250,178,25,.16);color:var(--ink);font-weight:700}
+.vk-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good)}
+.vk-back{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
+.vk-back.on{display:flex}
+.vk-box{background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:14px;max-width:480px;width:100%;max-height:92vh;overflow:auto;padding:20px 20px 16px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.vk-box h3{margin:0 0 8px;font-size:17px;letter-spacing:-.02em}
+.vk-box p{font-size:13px;color:var(--ink-2);margin:10px 0 0}
+.vk-box ol{margin:8px 0 0;padding-left:20px;font-size:12.5px;color:var(--ink-2)}
+.vk-box ol li{margin:3px 0}
+.vk-box code{background:var(--surface-2);border-radius:5px;padding:1px 6px;font-size:12px;user-select:all}
+.vk-state{font-size:12.5px;padding:8px 10px;border-radius:8px;background:var(--surface-2)}
+#vk-in{width:100%;height:40px;border:1.5px solid var(--brand);border-radius:9px;padding:0 10px;background:var(--surface);margin-top:12px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.vk-msg{font-size:12.5px;margin-top:8px;min-height:18px}
+.vk-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:flex-end}
+.vk-row .pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:700}
+.vk-row .pri:hover{background:var(--brand-2)}
+.tile-dark{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)}
+@media (max-width:640px){.vk-lbl{display:none}.brand-t{overflow:hidden}.brand-t b{overflow:hidden;text-overflow:ellipsis}}
 .tabs{max-width:1480px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{border:0;background:none;padding:10px 14px 11px;cursor:pointer;color:var(--ink-2);font-weight:600;font-size:13.5px;white-space:nowrap;border-bottom:2px solid transparent}
@@ -959,6 +978,7 @@ footer{max-width:1480px;margin:0 auto;padding:18px 20px 40px;color:var(--muted);
     </div>
     <div class="top-sp"></div>
     <span class="pill">📍 충청남도 아산시 · 17개 읍면동</span>
+    <button class="icon-btn noprint" id="vkeyBtn" title="브이월드 인증키 설정 (배경지도·지적도·전체 주소검색)">🔑 <span class="vk-lbl">브이월드 키</span></button>
     <button class="icon-btn noprint" id="printBtn" title="현재 화면 인쇄/PDF 저장">🖨 인쇄</button>
     <button class="icon-btn noprint" id="themeBtn" title="밝은/어두운 화면 전환">◐ 화면</button>
   </div>
@@ -984,6 +1004,27 @@ footer{max-width:1480px;margin:0 auto;padding:18px 20px 40px;color:var(--muted);
     <button class="icon-btn" id="g-off" style="display:none">✕ 반경 해제</button>
   </div></div>
 </header>
+
+<div class="vk-back noprint" id="vk-modal" role="dialog" aria-modal="true" aria-labelledby="vk-title">
+  <div class="vk-box">
+    <h3 id="vk-title">🔑 브이월드 인증키 설정</h3>
+    <div class="vk-state" id="vk-state"></div>
+    <p>키를 넣으면 <b>브이월드 배경지도(일반·회색·야간·위성)·지적도·전체 주소검색</b>이 켜집니다. 키는 <b>이 브라우저에만</b> 저장되고, 서버나 GitHub에는 올라가지 않습니다.</p>
+    <ol>
+      <li><a href="https://www.vworld.kr" target="_blank" rel="noopener">브이월드(vworld.kr)</a>에 로그인해 인증키를 무료로 발급받습니다.</li>
+      <li>발급(또는 수정)할 때 <b>서비스 URL</b>에 <code id="vk-origin"></code> 을 등록합니다.</li>
+      <li>아래 칸에 키를 붙여넣고 <b>[연결 테스트]</b> → <b>[저장 후 적용]</b>을 누릅니다.</li>
+    </ol>
+    <input id="vk-in" type="text" placeholder="브이월드 인증키 붙여넣기" autocomplete="off" spellcheck="false">
+    <div class="vk-msg" id="vk-msg"></div>
+    <div class="vk-row">
+      <button class="icon-btn" id="vk-del">키 삭제</button>
+      <button class="icon-btn" id="vk-test">연결 테스트</button>
+      <button class="icon-btn" id="vk-close">닫기</button>
+      <button class="icon-btn pri" id="vk-save">저장 후 적용</button>
+    </div>
+  </div>
+</div>
 
 <main>
 <!-- ============ 종합 개요 ============ -->
@@ -1608,15 +1649,16 @@ function drawLocMap(m, agg, metric, opt = {}) {      // agg: Map from txLocAgg
 function dongBounds(d) { const f = D.bnd.features.find(x => x.properties.d === d); return f ? L.geoJSON(f).getBounds() : null; }
 
 /* ---------- 지도 ---------- */
-// 브이월드 인증키: 페이지의 [반경 분석 > 고급]에서 다른 키를 입력하면 그 키가 우선합니다(이 브라우저에만 저장).
+// 브이월드 인증키: 상단 [🔑 브이월드 키] 버튼(또는 [반경 분석 > 고급])에서 입력한 키가 우선합니다(이 브라우저에만 저장).
 const VWORLD_KEY_DEFAULT = '';   // 공개 저장소: 키 비움 (개인용 빌드는 VWORLD_KEY 환경변수로 주입)
 function vkey() { try { return (localStorage.getItem('termuni_vkey') || '').trim() || VWORLD_KEY_DEFAULT; } catch (e) { return VWORLD_KEY_DEFAULT; } }
 const VW_ATT = '&copy; <a href="https://www.vworld.kr" target="_blank" rel="noopener">국토교통부 브이월드</a>';
-const BASE_LIGHT = '브이월드 일반', BASE_DARK = '브이월드 야간', FB_LIGHT = '밝은 지도 (CARTO)', FB_DARK = '어두운 지도 (CARTO)';
+const BASE_LIGHT = '브이월드 일반', BASE_DARK = '브이월드 야간', FB_LIGHT = '기본 지도 (OSM)', FB_DARK = '어두운 지도 (OSM)';
 function tileLayers() {
   const K = vkey();
   const vw = (n, ext) => L.tileLayer(`https://api.vworld.kr/req/wmts/1.0.0/${K}/${n}/{z}/{y}/{x}.${ext}`, { attribution: VW_ATT, maxZoom: 19, minZoom: 6 });
-  const att = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>';
+  const att = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자';
+  const osm = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';   // 키 없이 쓰는 기본 지도 (어두운 화면은 CSS 필터로 반전)
   const vwl = K ? {
     '브이월드 일반': vw('Base', 'png'),
     '브이월드 회색': vw('white', 'png'),
@@ -1625,9 +1667,8 @@ function tileLayers() {
     '브이월드 위성+지명': L.layerGroup([vw('Satellite', 'jpeg'), vw('Hybrid', 'png')]),
   } : {};
   return Object.assign(vwl, {
-    [FB_LIGHT]: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: att, maxZoom: 19, subdomains: 'abcd' }),
-    [FB_DARK]: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: att, maxZoom: 19, subdomains: 'abcd' }),
-    '오픈스트리트맵': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19 }),
+    [FB_LIGHT]: L.tileLayer(osm, { attribution: att, maxZoom: 19 }),
+    [FB_DARK]: L.tileLayer(osm, { attribution: att, maxZoom: 19, className: 'tile-dark' }),
   });
 }
 function overlayLayers() {
@@ -1647,7 +1688,7 @@ function mapNotice(m, msg) {
 function useBase(m, name) {
   if (m._cur && m._tl[m._cur]) m.removeLayer(m._tl[m._cur]);
   const layer = m._tl[name]; layer.addTo(m); m._cur = name;
-  if (name.startsWith('브이월드') && layer.on) {             // 브이월드 타일이 계속 실패하면 CARTO로 자동 전환
+  if (name.startsWith('브이월드') && layer.on) {             // 브이월드 타일이 계속 실패하면 기본 지도(OSM)로 자동 전환
     let ok = 0, err = 0;
     layer.off('tileload tileerror');
     layer.on('tileload', () => ok++);
@@ -1750,7 +1791,7 @@ function attachSearch(inp, sug, onPick, onMsg = () => { }) {
   inp.onkeydown = e => {
     if (e.key === 'ArrowDown') { on = Math.min(cur.length - 1, on + 1); draw(); e.preventDefault(); }
     else if (e.key === 'ArrowUp') { on = Math.max(0, on - 1); draw(); e.preventDefault(); }
-    else if (e.key === 'Enter') { if (cur.length) pick(cur[Math.max(0, on)]); else if (inp.value.trim()) { if (vkey()) pick({ k: '브이월드', label: inp.value.trim(), q: inp.value.trim(), vw: true }); else onMsg('데이터에 없는 주소입니다. 브이월드 인증키를 [반경 분석 › 고급]에 넣으면 모든 주소를 검색할 수 있어요.'); } }
+    else if (e.key === 'Enter') { if (cur.length) pick(cur[Math.max(0, on)]); else if (inp.value.trim()) { if (vkey()) pick({ k: '브이월드', label: inp.value.trim(), q: inp.value.trim(), vw: true }); else onMsg('데이터에 없는 주소입니다. 오른쪽 위 [🔑 브이월드 키]에 인증키를 넣으면 모든 주소를 검색할 수 있어요.'); } }
     else if (e.key === 'Escape') sug.style.display = 'none';
   };
   inp.onblur = () => setTimeout(() => sug.style.display = 'none', 150); inp.onfocus = () => { if (cur.length) draw(); };
@@ -3025,8 +3066,8 @@ VIEWS.rad = {
   init() {
     attachSearch($('#r-q'), $('#r-sug'), v => setGeo(v.lat, v.lon, v, true), msg => { if (msg) $('#r-info').innerHTML = msg; });
     try { $('#r-vkey').value = localStorage.getItem('termuni_vkey') || ''; } catch (e) { }
-    if (!VWORLD_KEY_DEFAULT) { $('#r-vnote').innerHTML = '이 공개판에는 브이월드 인증키가 들어 있지 않습니다. <b>브이월드(vworld.kr)에서 무료로 발급한 인증키</b>를 넣고 새로고침하면 브이월드 배경지도·위성·지적도·전체 주소검색이 켜집니다. 키는 이 브라우저에만 저장됩니다.'; $('#r-vkey').placeholder = '브이월드 인증키 입력'; $('#r-vkey').closest('details').open = true; }
-    $('#r-vkey').onchange = () => { try { localStorage.setItem('termuni_vkey', $('#r-vkey').value.trim()); } catch (e) { } $('#r-info').innerHTML = '인증키를 저장했습니다. 지도에 반영하려면 페이지를 새로고침하세요.'; };
+    if (!VWORLD_KEY_DEFAULT) { $('#r-vnote').innerHTML = '이 공개판에는 브이월드 인증키가 들어 있지 않습니다. <b>브이월드(vworld.kr)에서 무료로 발급한 인증키</b>를 넣고 새로고침하면 브이월드 배경지도·위성·지적도·전체 주소검색이 켜집니다. 키는 이 브라우저에만 저장됩니다. (오른쪽 위 <b>🔑 브이월드 키</b> 버튼에서도 넣을 수 있어요)'; $('#r-vkey').placeholder = '브이월드 인증키 입력'; $('#r-vkey').closest('details').open = true; }
+    $('#r-vkey').onchange = () => { try { localStorage.setItem('termuni_vkey', $('#r-vkey').value.trim()); } catch (e) { } $('#r-info').innerHTML = '인증키를 저장했습니다. 지도에 반영하려면 페이지를 새로고침하세요.'; if (window.vkPaint) vkPaint(); };
     const rb = $('#r-rb'); rb.innerHTML = [100, 200, 300, 500, 700, 1000, 1500, 2000].map(r => `<button data-r="${r}">${rLabel(r)}</button>`).join('');
     $$('button', rb).forEach(b => b.onclick = () => setGeoR(+b.dataset.r)); $('#r-r').oninput = () => setGeoR(+$('#r-r').value);
     $('#r-prec').innerHTML = Object.entries(PREC_L).map(([k, l]) => `<label style="display:flex;gap:4px;align-items:center;cursor:pointer"><input type="checkbox" data-p="${k}" ${GEOF.prec.has(k) ? 'checked' : ''}> <b>${k}</b> ${l}</label>`).join('');
@@ -3346,6 +3387,63 @@ VIEWS.meth = {
   render() { },
 };
 
+/* =================== 브이월드 인증키 (상단 🔑 버튼) =================== */
+function vkStored() { try { return (localStorage.getItem('termuni_vkey') || '').trim(); } catch (e) { return ''; } }
+function vkMask(k) { return k.length > 10 ? k.slice(0, 4) + '••••••' + k.slice(-4) : '••••'; }
+function vkPaint() {
+  const b = $('#vkeyBtn'); if (!b) return;
+  const has = !!vkey();
+  b.classList.toggle('vk-need', !has);
+  b.innerHTML = has ? '🔑 <span class="vk-lbl">키 설정됨</span> <i class="vk-dot"></i>' : '🔑 <span class="vk-lbl">브이월드 키 필요</span>';
+  b.title = has ? '브이월드 인증키 설정됨 — 눌러서 바꾸거나 삭제' : '브이월드 인증키를 넣으면 배경지도·지적도·전체 주소검색이 켜집니다';
+}
+// 아산 부근 브이월드 타일 1장(z7)을 받아 보며 키·서비스 URL을 확인합니다 (참고용 테스트)
+function vkTest(k) {
+  return new Promise(res => {
+    const img = new Image(); const t = setTimeout(() => { img.src = ''; res(null); }, 8000);
+    img.onload = () => { clearTimeout(t); res(img.naturalWidth > 0); };
+    img.onerror = () => { clearTimeout(t); res(false); };
+    img.src = `https://api.vworld.kr/req/wmts/1.0.0/${encodeURIComponent(k)}/Base/7/49/109.png`;
+  });
+}
+function initVKey() {
+  const md = $('#vk-modal'), inp = $('#vk-in'), msg = $('#vk-msg');
+  const say = (t, c) => { msg.style.color = c ? `var(${c})` : 'var(--ink-2)'; msg.innerHTML = t; };
+  const open = () => {
+    const s = vkStored();
+    $('#vk-state').innerHTML = s ? `✅ 이 브라우저에 저장된 키를 쓰는 중: <b>${vkMask(s)}</b>`
+      : VWORLD_KEY_DEFAULT ? '✅ 파일에 내장된 키를 쓰는 중입니다. 다른 키를 넣으면 그 키가 우선합니다.'
+      : '⚠️ 아직 키가 없습니다. 지금은 기본 지도(OpenStreetMap)와 데이터 안의 주소 검색만 됩니다.';
+    $('#vk-origin').textContent = location.origin;
+    inp.value = s; say(''); md.classList.add('on'); setTimeout(() => inp.focus(), 30);
+  };
+  const close = () => md.classList.remove('on');
+  $('#vkeyBtn').onclick = open;
+  $('#vk-close').onclick = close;
+  md.addEventListener('click', e => { if (e.target === md) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && md.classList.contains('on')) close(); });
+  $('#vk-test').onclick = async () => {
+    const k = inp.value.trim(); if (!k) return say('키를 먼저 붙여넣으세요.', '--critical');
+    say('브이월드에 연결해 보는 중…');
+    const r = await vkTest(k);
+    if (r) say('✅ 연결 성공! [저장 후 적용]을 누르세요.', '--good-ink');
+    else if (r === null) say('⏱ 브이월드가 응답하지 않습니다. 인터넷 연결을 확인하고 다시 시도하세요.', '--critical');
+    else say(`❌ 지도를 받지 못했습니다. ① 키를 정확히 붙여넣었는지 ② 브이월드 서비스 URL에 <b>${location.origin}</b> 이 등록됐는지 확인하세요.`, '--critical');
+  };
+  $('#vk-save').onclick = () => {
+    const k = inp.value.trim(); if (!k) return say('키를 입력하세요. 저장된 키를 지우려면 [키 삭제]를 누르세요.', '--critical');
+    try { localStorage.setItem('termuni_vkey', k); } catch (e) { return say('이 브라우저에서는 저장할 수 없습니다 (시크릿 창·저장 차단 설정 확인).', '--critical'); }
+    say('저장했습니다. 지도에 적용하려고 새로고침합니다…', '--good-ink'); setTimeout(() => location.reload(), 700);
+  };
+  $('#vk-del').onclick = () => {
+    if (!vkStored()) return say('이 브라우저에 저장된 키가 없습니다.');
+    try { localStorage.removeItem('termuni_vkey'); } catch (e) { }
+    inp.value = ''; say('키를 삭제했습니다. 새로고침합니다…'); setTimeout(() => location.reload(), 700);
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') $('#vk-save').click(); });
+  vkPaint();
+}
+
 /* =================== 시작 =================== */
 (async function main() {
   try {
@@ -3358,6 +3456,7 @@ VIEWS.meth = {
     initGeoBar();
     $('#themeBtn').onclick = () => { const next = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = next; try { localStorage.setItem('termuni_theme', next); } catch (e) { } rerenderAll(); };
     $('#printBtn').onclick = () => window.print();
+    initVKey();
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!document.documentElement.dataset.theme) rerenderAll(); });
     $('#ft-gen').textContent = ' · 데이터 갱신: 2026.10';
     $('#loader').style.display = 'none';

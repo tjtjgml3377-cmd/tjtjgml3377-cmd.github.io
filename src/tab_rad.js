@@ -84,8 +84,8 @@ VIEWS.rad = {
   init() {
     attachSearch($('#r-q'), $('#r-sug'), v => setGeo(v.lat, v.lon, v, true), msg => { if (msg) $('#r-info').innerHTML = msg; });
     try { $('#r-vkey').value = localStorage.getItem('termuni_vkey') || ''; } catch (e) { }
-    if (!VWORLD_KEY_DEFAULT) { $('#r-vnote').innerHTML = '이 공개판에는 브이월드 인증키가 들어 있지 않습니다. <b>브이월드(vworld.kr)에서 무료로 발급한 인증키</b>를 넣고 새로고침하면 브이월드 배경지도·위성·지적도·전체 주소검색이 켜집니다. 키는 이 브라우저에만 저장됩니다.'; $('#r-vkey').placeholder = '브이월드 인증키 입력'; $('#r-vkey').closest('details').open = true; }
-    $('#r-vkey').onchange = () => { try { localStorage.setItem('termuni_vkey', $('#r-vkey').value.trim()); } catch (e) { } $('#r-info').innerHTML = '인증키를 저장했습니다. 지도에 반영하려면 페이지를 새로고침하세요.'; };
+    if (!VWORLD_KEY_DEFAULT) { $('#r-vnote').innerHTML = '이 공개판에는 브이월드 인증키가 들어 있지 않습니다. <b>브이월드(vworld.kr)에서 무료로 발급한 인증키</b>를 넣고 새로고침하면 브이월드 배경지도·위성·지적도·전체 주소검색이 켜집니다. 키는 이 브라우저에만 저장됩니다. (오른쪽 위 <b>🔑 브이월드 키</b> 버튼에서도 넣을 수 있어요)'; $('#r-vkey').placeholder = '브이월드 인증키 입력'; $('#r-vkey').closest('details').open = true; }
+    $('#r-vkey').onchange = () => { try { localStorage.setItem('termuni_vkey', $('#r-vkey').value.trim()); } catch (e) { } $('#r-info').innerHTML = '인증키를 저장했습니다. 지도에 반영하려면 페이지를 새로고침하세요.'; if (window.vkPaint) vkPaint(); };
     const rb = $('#r-rb'); rb.innerHTML = [100, 200, 300, 500, 700, 1000, 1500, 2000].map(r => `<button data-r="${r}">${rLabel(r)}</button>`).join('');
     $$('button', rb).forEach(b => b.onclick = () => setGeoR(+b.dataset.r)); $('#r-r').oninput = () => setGeoR(+$('#r-r').value);
     $('#r-prec').innerHTML = Object.entries(PREC_L).map(([k, l]) => `<label style="display:flex;gap:4px;align-items:center;cursor:pointer"><input type="checkbox" data-p="${k}" ${GEOF.prec.has(k) ? 'checked' : ''}> <b>${k}</b> ${l}</label>`).join('');

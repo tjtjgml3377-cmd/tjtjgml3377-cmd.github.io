@@ -61,6 +61,63 @@ VIEWS.meth = {
   render() { },
 };
 
+/* =================== 브이월드 인증키 (상단 🔑 버튼) =================== */
+function vkStored() { try { return (localStorage.getItem('termuni_vkey') || '').trim(); } catch (e) { return ''; } }
+function vkMask(k) { return k.length > 10 ? k.slice(0, 4) + '••••••' + k.slice(-4) : '••••'; }
+function vkPaint() {
+  const b = $('#vkeyBtn'); if (!b) return;
+  const has = !!vkey();
+  b.classList.toggle('vk-need', !has);
+  b.innerHTML = has ? '🔑 <span class="vk-lbl">키 설정됨</span> <i class="vk-dot"></i>' : '🔑 <span class="vk-lbl">브이월드 키 필요</span>';
+  b.title = has ? '브이월드 인증키 설정됨 — 눌러서 바꾸거나 삭제' : '브이월드 인증키를 넣으면 배경지도·지적도·전체 주소검색이 켜집니다';
+}
+// 아산 부근 브이월드 타일 1장(z7)을 받아 보며 키·서비스 URL을 확인합니다 (참고용 테스트)
+function vkTest(k) {
+  return new Promise(res => {
+    const img = new Image(); const t = setTimeout(() => { img.src = ''; res(null); }, 8000);
+    img.onload = () => { clearTimeout(t); res(img.naturalWidth > 0); };
+    img.onerror = () => { clearTimeout(t); res(false); };
+    img.src = `https://api.vworld.kr/req/wmts/1.0.0/${encodeURIComponent(k)}/Base/7/49/109.png`;
+  });
+}
+function initVKey() {
+  const md = $('#vk-modal'), inp = $('#vk-in'), msg = $('#vk-msg');
+  const say = (t, c) => { msg.style.color = c ? `var(${c})` : 'var(--ink-2)'; msg.innerHTML = t; };
+  const open = () => {
+    const s = vkStored();
+    $('#vk-state').innerHTML = s ? `✅ 이 브라우저에 저장된 키를 쓰는 중: <b>${vkMask(s)}</b>`
+      : VWORLD_KEY_DEFAULT ? '✅ 파일에 내장된 키를 쓰는 중입니다. 다른 키를 넣으면 그 키가 우선합니다.'
+      : '⚠️ 아직 키가 없습니다. 지금은 기본 지도(OpenStreetMap)와 데이터 안의 주소 검색만 됩니다.';
+    $('#vk-origin').textContent = location.origin;
+    inp.value = s; say(''); md.classList.add('on'); setTimeout(() => inp.focus(), 30);
+  };
+  const close = () => md.classList.remove('on');
+  $('#vkeyBtn').onclick = open;
+  $('#vk-close').onclick = close;
+  md.addEventListener('click', e => { if (e.target === md) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && md.classList.contains('on')) close(); });
+  $('#vk-test').onclick = async () => {
+    const k = inp.value.trim(); if (!k) return say('키를 먼저 붙여넣으세요.', '--critical');
+    say('브이월드에 연결해 보는 중…');
+    const r = await vkTest(k);
+    if (r) say('✅ 연결 성공! [저장 후 적용]을 누르세요.', '--good-ink');
+    else if (r === null) say('⏱ 브이월드가 응답하지 않습니다. 인터넷 연결을 확인하고 다시 시도하세요.', '--critical');
+    else say(`❌ 지도를 받지 못했습니다. ① 키를 정확히 붙여넣었는지 ② 브이월드 서비스 URL에 <b>${location.origin}</b> 이 등록됐는지 확인하세요.`, '--critical');
+  };
+  $('#vk-save').onclick = () => {
+    const k = inp.value.trim(); if (!k) return say('키를 입력하세요. 저장된 키를 지우려면 [키 삭제]를 누르세요.', '--critical');
+    try { localStorage.setItem('termuni_vkey', k); } catch (e) { return say('이 브라우저에서는 저장할 수 없습니다 (시크릿 창·저장 차단 설정 확인).', '--critical'); }
+    say('저장했습니다. 지도에 적용하려고 새로고침합니다…', '--good-ink'); setTimeout(() => location.reload(), 700);
+  };
+  $('#vk-del').onclick = () => {
+    if (!vkStored()) return say('이 브라우저에 저장된 키가 없습니다.');
+    try { localStorage.removeItem('termuni_vkey'); } catch (e) { }
+    inp.value = ''; say('키를 삭제했습니다. 새로고침합니다…'); setTimeout(() => location.reload(), 700);
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') $('#vk-save').click(); });
+  vkPaint();
+}
+
 /* =================== 시작 =================== */
 (async function main() {
   try {
@@ -73,6 +130,7 @@ VIEWS.meth = {
     initGeoBar();
     $('#themeBtn').onclick = () => { const next = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = next; try { localStorage.setItem('termuni_theme', next); } catch (e) { } rerenderAll(); };
     $('#printBtn').onclick = () => window.print();
+    initVKey();
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!document.documentElement.dataset.theme) rerenderAll(); });
     $('#ft-gen').textContent = ' · 데이터 갱신: 2026.10';
     $('#loader').style.display = 'none';

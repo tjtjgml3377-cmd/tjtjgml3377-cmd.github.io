@@ -264,15 +264,16 @@ function drawLocMap(m, agg, metric, opt = {}) {      // agg: Map from txLocAgg
 function dongBounds(d) { const f = D.bnd.features.find(x => x.properties.d === d); return f ? L.geoJSON(f).getBounds() : null; }
 
 /* ---------- 지도 ---------- */
-// 브이월드 인증키: 페이지의 [반경 분석 > 고급]에서 다른 키를 입력하면 그 키가 우선합니다(이 브라우저에만 저장).
+// 브이월드 인증키: 상단 [🔑 브이월드 키] 버튼(또는 [반경 분석 > 고급])에서 입력한 키가 우선합니다(이 브라우저에만 저장).
 const VWORLD_KEY_DEFAULT = '';   // 공개 저장소: 키 비움 (개인용 빌드는 VWORLD_KEY 환경변수로 주입)
 function vkey() { try { return (localStorage.getItem('termuni_vkey') || '').trim() || VWORLD_KEY_DEFAULT; } catch (e) { return VWORLD_KEY_DEFAULT; } }
 const VW_ATT = '&copy; <a href="https://www.vworld.kr" target="_blank" rel="noopener">국토교통부 브이월드</a>';
-const BASE_LIGHT = '브이월드 일반', BASE_DARK = '브이월드 야간', FB_LIGHT = '밝은 지도 (CARTO)', FB_DARK = '어두운 지도 (CARTO)';
+const BASE_LIGHT = '브이월드 일반', BASE_DARK = '브이월드 야간', FB_LIGHT = '기본 지도 (OSM)', FB_DARK = '어두운 지도 (OSM)';
 function tileLayers() {
   const K = vkey();
   const vw = (n, ext) => L.tileLayer(`https://api.vworld.kr/req/wmts/1.0.0/${K}/${n}/{z}/{y}/{x}.${ext}`, { attribution: VW_ATT, maxZoom: 19, minZoom: 6 });
-  const att = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>';
+  const att = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자';
+  const osm = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';   // 키 없이 쓰는 기본 지도 (어두운 화면은 CSS 필터로 반전)
   const vwl = K ? {
     '브이월드 일반': vw('Base', 'png'),
     '브이월드 회색': vw('white', 'png'),
@@ -281,9 +282,8 @@ function tileLayers() {
     '브이월드 위성+지명': L.layerGroup([vw('Satellite', 'jpeg'), vw('Hybrid', 'png')]),
   } : {};
   return Object.assign(vwl, {
-    [FB_LIGHT]: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: att, maxZoom: 19, subdomains: 'abcd' }),
-    [FB_DARK]: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: att, maxZoom: 19, subdomains: 'abcd' }),
-    '오픈스트리트맵': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19 }),
+    [FB_LIGHT]: L.tileLayer(osm, { attribution: att, maxZoom: 19 }),
+    [FB_DARK]: L.tileLayer(osm, { attribution: att, maxZoom: 19, className: 'tile-dark' }),
   });
 }
 function overlayLayers() {
@@ -303,7 +303,7 @@ function mapNotice(m, msg) {
 function useBase(m, name) {
   if (m._cur && m._tl[m._cur]) m.removeLayer(m._tl[m._cur]);
   const layer = m._tl[name]; layer.addTo(m); m._cur = name;
-  if (name.startsWith('브이월드') && layer.on) {             // 브이월드 타일이 계속 실패하면 CARTO로 자동 전환
+  if (name.startsWith('브이월드') && layer.on) {             // 브이월드 타일이 계속 실패하면 기본 지도(OSM)로 자동 전환
     let ok = 0, err = 0;
     layer.off('tileload tileerror');
     layer.on('tileload', () => ok++);
@@ -406,7 +406,7 @@ function attachSearch(inp, sug, onPick, onMsg = () => { }) {
   inp.onkeydown = e => {
     if (e.key === 'ArrowDown') { on = Math.min(cur.length - 1, on + 1); draw(); e.preventDefault(); }
     else if (e.key === 'ArrowUp') { on = Math.max(0, on - 1); draw(); e.preventDefault(); }
-    else if (e.key === 'Enter') { if (cur.length) pick(cur[Math.max(0, on)]); else if (inp.value.trim()) { if (vkey()) pick({ k: '브이월드', label: inp.value.trim(), q: inp.value.trim(), vw: true }); else onMsg('데이터에 없는 주소입니다. 브이월드 인증키를 [반경 분석 › 고급]에 넣으면 모든 주소를 검색할 수 있어요.'); } }
+    else if (e.key === 'Enter') { if (cur.length) pick(cur[Math.max(0, on)]); else if (inp.value.trim()) { if (vkey()) pick({ k: '브이월드', label: inp.value.trim(), q: inp.value.trim(), vw: true }); else onMsg('데이터에 없는 주소입니다. 오른쪽 위 [🔑 브이월드 키]에 인증키를 넣으면 모든 주소를 검색할 수 있어요.'); } }
     else if (e.key === 'Escape') sug.style.display = 'none';
   };
   inp.onblur = () => setTimeout(() => sug.style.display = 'none', 150); inp.onfocus = () => { if (cur.length) draw(); };
